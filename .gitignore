@@ -1,0 +1,9 @@
+/micro8
+/test_cpu
+
+*.o
+*.a
+*.so
+
+core
+core.*

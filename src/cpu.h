@@ -34,4 +34,6 @@ uint8_t cpu_fetch(CPU *cpu);
 
 void cpu_step(CPU *cpu);
 
+void cpu_run(CPU *cpu);
+
 #endif

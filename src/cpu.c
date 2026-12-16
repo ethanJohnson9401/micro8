@@ -1,4 +1,5 @@
 #include "cpu.h"
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -78,9 +79,89 @@ void cpu_step(CPU *cpu) {
     break;
   }
 
+  case OP_ADD: {
+    uint8_t des = cpu_fetch(cpu);
+    uint8_t src = cpu_fetch(cpu);
+
+    if ((des > 3) || (src > 3)) {
+      fprintf(stderr, "Error: Invalid register operand\n");
+      cpu->running = false;
+      break;
+    }
+
+    cpu->registers[des] += cpu->registers[src];
+    cpu->zero_flag = (cpu->registers[des] == 0);
+    break;
+  }
+
+  case OP_SUB: {
+    uint8_t des = cpu_fetch(cpu);
+    uint8_t src = cpu_fetch(cpu);
+
+    if ((des > 3) || (src > 3)) {
+      fprintf(stderr, "Error: Invalid register operand\n");
+      cpu->running = false;
+      break;
+    }
+
+    cpu->registers[des] -= cpu->registers[src];
+    cpu->zero_flag = (cpu->registers[des] == 0);
+    break;
+  }
+
+  case OP_STORE: {
+    uint8_t src_reg = cpu_fetch(cpu);
+    uint8_t dest_mem = cpu_fetch(cpu);
+
+    if (src_reg > 3) {
+      fprintf(stderr, "Error: Invalid register operand\n");
+      cpu->running = false;
+      break;
+    }
+
+    cpu->memory[dest_mem] = cpu->registers[src_reg];
+
+    break;
+  }
+
+  case OP_JMP: {
+    cpu->pc = cpu_fetch(cpu);
+
+    break;
+  }
+
+  case OP_JZ: {
+    uint8_t dest_addr = cpu_fetch(cpu);
+
+    if (cpu->zero_flag) {
+      cpu->pc = dest_addr;
+    }
+
+    break;
+  }
+
+  case OP_PRINT: {
+    uint8_t src_reg = cpu_fetch(cpu);
+
+    if (src_reg > 3) {
+      fprintf(stderr, "Error: Invalid register operand\n");
+      cpu->running = false;
+      break;
+    }
+
+    printf("%u\n", (unsigned int)cpu->registers[src_reg]);
+    break;
+  }
+
   default:
     fprintf(stderr, "Error: Unknown opcode 0x%02X\n", (unsigned int)code);
     cpu->running = false;
     break;
+  }
+}
+
+void cpu_run(CPU *cpu) {
+  while (cpu->running) {
+    cpu_step(cpu);
   }
 }
